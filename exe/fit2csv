@@ -1,0 +1,58 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'optparse'
+require 'fit2csv'
+
+options = {}
+
+parser = OptionParser.new do |opts|
+  opts.banner = "Usage: fit2csv [options] FIT_FILE"
+
+  opts.on("-o", "--output FILE", "Output CSV file path (default: stdout)") do |file|
+    options[:output] = file
+  end
+
+  opts.on("-h", "--help", "Show this help message") do
+    puts opts
+    exit
+  end
+
+  opts.on("-v", "--version", "Show version") do
+    puts "fit2csv #{Fit2csv::VERSION}"
+    exit
+  end
+end
+
+begin
+  parser.parse!
+
+  if ARGV.empty?
+    puts "Error: Please provide a FIT file path"
+    puts parser
+    exit 1
+  end
+
+  fit_file = ARGV[0]
+
+  unless File.exist?(fit_file)
+    puts "Error: File '#{fit_file}' does not exist"
+    exit 1
+  end
+
+  csv_output = Fit2csv.convert(fit_file, options[:output])
+
+  if options[:output].nil?
+    puts csv_output
+  else
+    puts "Successfully converted '#{fit_file}' to '#{options[:output]}'"
+  end
+
+rescue Fit2csv::Error => e
+  puts "Error: #{e.message}"
+  exit 1
+rescue => e
+  puts "Unexpected error: #{e.message}"
+  puts e.backtrace if ENV['DEBUG']
+  exit 1
+end

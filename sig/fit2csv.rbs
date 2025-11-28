@@ -1,0 +1,3 @@
+module Fit2csv
+  VERSION: String
+end
